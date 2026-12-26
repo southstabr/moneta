@@ -85,12 +85,29 @@ test("text size can be enlarged to 200 percent and the choice persists", async (
   expect(sizing.textSize).toBe("xlarge");
   expect(sizing.rootSize, JSON.stringify(sizing)).toBeGreaterThanOrEqual(30);
 
-  const overflow = await page.evaluate(() => ({
-    viewport: document.documentElement.clientWidth,
-    document: document.documentElement.scrollWidth,
-    body: document.body.scrollWidth
-  }));
-  expect(overflow.document).toBeLessThanOrEqual(overflow.viewport + 1);
+  const overflow = await page.evaluate(() => {
+    const viewport = document.documentElement.clientWidth;
+    const offenders = [...document.querySelectorAll("body *")].map((element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        tag: element.tagName,
+        id: element.id,
+        className: typeof element.className === "string" ? element.className : "",
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+        width: Math.round(rect.width),
+        text: (element.textContent || "").trim().slice(0, 64)
+      };
+    }).filter((element) => element.left < -1 || element.right > viewport + 1)
+      .sort((a, b) => b.right - a.right).slice(0, 12);
+    return {
+      viewport,
+      document: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth,
+      offenders
+    };
+  });
+  expect(overflow.document, JSON.stringify(overflow)).toBeLessThanOrEqual(overflow.viewport + 1);
   expect(overflow.body).toBeLessThanOrEqual(overflow.viewport + 1);
 
   await page.reload();

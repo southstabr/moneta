@@ -2536,7 +2536,7 @@ export async function setInterfaceLanguage(language, root = document, storage) {
 }
 export function translateUiText(value, language = activeInterfaceLanguage) {
   const original = String(value ?? "");
-  const normalized = original.trim().replace(/\\s+/g, " ");
+  const normalized = original.trim().replace(/\s+/g, " ");
   let translated = normalized;
   if (language === "pt-BR") {
     translated = ENGLISH_TO_PORTUGUESE[normalized] ?? normalized;
@@ -2548,10 +2548,10 @@ export function translateUiText(value, language = activeInterfaceLanguage) {
   }
   const hasTranslation = translated !== normalized;
   const currency = (() => { try { return globalThis.localStorage?.getItem("financial-power.active-profile.v1") ?? "BRL"; } catch { return "BRL"; } })();
-  if (currency === "CAD") translated = translated.replace(/R\\$/g, "CA$");
-  const leading = original.match(/^\\s*/)?.[0] ?? "";
-  const trailing = original.match(/\\s*$/)?.[0] ?? "";
-  return hasTranslation ? leading + translated + trailing : original.replace(/R\\$/g, currency === "CAD" ? "CA$" : "R$");
+  if (currency === "CAD") translated = translated.replace(/R\$/g, "CA$");
+  const leading = original.match(/^\s*/)?.[0] ?? "";
+  const trailing = original.match(/\s*$/)?.[0] ?? "";
+  return hasTranslation ? leading + translated + trailing : original.replace(/R\$/g, currency === "CAD" ? "CA$" : "R$");
 }
 
 function translateElementAttributes(element) {

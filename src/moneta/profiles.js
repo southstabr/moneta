@@ -15,6 +15,12 @@ export const CURRENCY_PROFILES = Object.freeze({
 const arrayKeys = Object.keys(blankState("BRL")).filter(key=>Array.isArray(blankState("BRL")[key]));
 const dataKey = profileId => PROFILE_DATA_PREFIX + profileId;
 
+function announceCloudSyncChange(){
+  if(typeof window!=="undefined"&&typeof window.dispatchEvent==="function"&&typeof Event!=="undefined"){
+    window.dispatchEvent(new Event("moneta:local-change"));
+  }
+}
+
 function storageTarget(storage){
   const target=storage??globalThis.localStorage;
   if(!target||typeof target.getItem!=="function"||typeof target.setItem!=="function"){
@@ -57,6 +63,7 @@ export function saveProfileState(profile,state,storage){
   if(!profile?.id||!CURRENCY_PROFILES[profile.currency])throw new Error("Invalid financial profile.");
   if(state.currency!==profile.currency)throw new Error("Profile currency mismatch. No conversion was applied.");
   target.setItem(dataKey(profile.id),JSON.stringify(normalizeProfileState(state,profile.currency)));
+  announceCloudSyncChange();
   return true;
 }
 
@@ -100,6 +107,7 @@ export function saveProfileIndex(index,storage){
   const target=storageTarget(storage);
   validateProfileIndex(index);
   target.setItem(PROFILE_INDEX_KEY,JSON.stringify(index));
+  announceCloudSyncChange();
   return index;
 }
 

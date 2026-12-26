@@ -82,7 +82,7 @@ export const DISPLAY_PREFERENCE_OPTIONS = Object.freeze({
   textSize: Object.freeze([
     Object.freeze({ value: "normal", label: "Standard", description: "The intended MONETA reading size." }),
     Object.freeze({ value: "large", label: "Large", description: "A more spacious reading scale." }),
-    Object.freeze({ value: "xlarge", label: "Extra large", description: "The largest supported reading scale." })
+    Object.freeze({ value: "xlarge", label: "Up to 200% text", description: "Enlarges the interface text to twice its standard scale." })
   ]),
   density: Object.freeze([
     Object.freeze({ value: "comfortable", label: "Comfortable", description: "More breathing room between information." }),

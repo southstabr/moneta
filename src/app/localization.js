@@ -2508,14 +2508,19 @@ let activeInterfaceLanguage = "en-CA";
 const LANGUAGE_STORAGE_KEY = "spantial.interface-language.v1";
 export function getInterfaceLanguage(storage) {
   try {
-    const central = (storage ?? globalThis.localStorage)?.getItem?.("southstar.language.preference.v1");
+    const target = storage ?? globalThis.localStorage;
+    const central = target?.getItem?.("southstar.language.preference.v1");
     if (central) {
       const preferred = JSON.parse(central)?.locale;
-      if (["pt-BR", "es-AR", "en-CA"].includes(preferred)) return preferred;
+      if (["pt-BR", "es-AR", "en-CA"].includes(preferred)) {
+        activeInterfaceLanguage = preferred;
+        return preferred;
+      }
     }
-    const saved = (storage ?? globalThis.localStorage)?.getItem?.(LANGUAGE_STORAGE_KEY);
-    return ["pt-BR", "es-AR", "en-CA"].includes(saved) ? saved : "en-CA";
-  } catch { return "en-CA"; }
+    const saved = target?.getItem?.(LANGUAGE_STORAGE_KEY);
+    activeInterfaceLanguage = ["pt-BR", "es-AR", "en-CA"].includes(saved) ? saved : "en-CA";
+    return activeInterfaceLanguage;
+  } catch { activeInterfaceLanguage = "en-CA"; return activeInterfaceLanguage; }
 }
 export async function setInterfaceLanguage(language, root = document, storage) {
   const selected = ["pt-BR", "es-AR", "en-CA"].includes(language) ? language : "en-CA";
@@ -2594,6 +2599,7 @@ export function observeCanadianEnglishUI(root = document) {
   const Observer = view?.MutationObserver;
   if (!Observer) return () => {};
   const observer = new Observer(records => {
+    activeInterfaceLanguage = getInterfaceLanguage();
     for (const record of records) {
       if (record.type === "characterData") {
         const translated = translateUiText(record.target.nodeValue);
@@ -2611,6 +2617,14 @@ export function observeCanadianEnglishUI(root = document) {
       if (record.type === "attributes") translateElementAttributes(record.target);
     }
   });
+  const handleSharedLanguageChange = event => {
+    const next = event?.detail?.language;
+    if (!["pt-BR", "es-AR", "en-CA"].includes(next)) return;
+    activeInterfaceLanguage = next;
+    if (documentRef?.documentElement) documentRef.documentElement.lang = next;
+    translateSubtree(root);
+  };
+  view?.addEventListener?.("southstar:languagechange", handleSharedLanguageChange);
   observer.observe(root.nodeType === 9 ? root.documentElement : root, {
     childList: true,
     subtree: true,
@@ -2618,5 +2632,8 @@ export function observeCanadianEnglishUI(root = document) {
     attributes: true,
     attributeFilter: ["placeholder", "aria-label", "aria-description", "title"]
   });
-  return () => observer.disconnect();
+  return () => {
+    observer.disconnect();
+    view?.removeEventListener?.("southstar:languagechange", handleSharedLanguageChange);
+  };
 }

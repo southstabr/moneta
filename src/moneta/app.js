@@ -8,6 +8,7 @@ import {
 import { refreshExchangeRates, readCachedExchangeSnapshot, loadPriceLevelIndices } from "./exchange.js";
 import { shoppingListTotals } from "./groceries.js";
 import { renderApp, renderFormModal } from "./views.js";
+import { initialiseReadabilityControls } from "../app/accessibility/readability.js";
 
 const root=document.getElementById("app");
 let route="home";
@@ -48,6 +49,7 @@ function render(){
     return;
   }
   root.innerHTML=renderApp(state,route,profile,profileIndex,exchangeSnapshot,priceLevels);
+  initialiseReadabilityControls(document);
   hydrateClientQuickEntry();
   updateSimulator();
   updateFxConverter();

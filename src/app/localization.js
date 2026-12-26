@@ -2508,14 +2508,27 @@ let activeInterfaceLanguage = "en-CA";
 const LANGUAGE_STORAGE_KEY = "spantial.interface-language.v1";
 export function getInterfaceLanguage(storage) {
   try {
-    const target = storage ?? globalThis.localStorage;
-    return target?.getItem?.(LANGUAGE_STORAGE_KEY) === "pt-BR" ? "pt-BR" : "en-CA";
+    const central = (storage ?? globalThis.localStorage)?.getItem?.("southstar.language.preference.v1");
+    if (central) {
+      const preferred = JSON.parse(central)?.locale;
+      if (["pt-BR", "es-AR", "en-CA"].includes(preferred)) return preferred;
+    }
+    const saved = (storage ?? globalThis.localStorage)?.getItem?.(LANGUAGE_STORAGE_KEY);
+    return ["pt-BR", "es-AR", "en-CA"].includes(saved) ? saved : "en-CA";
   } catch { return "en-CA"; }
 }
-export function setInterfaceLanguage(language, root = document, storage) {
-  const selected = language === "pt-BR" ? "pt-BR" : "en-CA";
+export async function setInterfaceLanguage(language, root = document, storage) {
+  const selected = ["pt-BR", "es-AR", "en-CA"].includes(language) ? language : "en-CA";
   activeInterfaceLanguage = selected;
-  try { (storage ?? globalThis.localStorage)?.setItem?.(LANGUAGE_STORAGE_KEY, selected); } catch {}
+  if (globalThis.window?.SouthstarLanguage?.setLanguage) {
+    await globalThis.window.SouthstarLanguage.setLanguage(selected);
+  } else {
+    try {
+      const target = storage ?? globalThis.localStorage;
+      target?.setItem?.(LANGUAGE_STORAGE_KEY, selected);
+      target?.setItem?.("southstar.language.preference.v1", JSON.stringify({locale:selected,source:"manual",updatedAt:new Date().toISOString()}));
+    } catch {}
+  }
   const documentRef = root.nodeType === 9 ? root : root.ownerDocument;
   if (documentRef?.documentElement) documentRef.documentElement.lang = selected;
   translateSubtree(root);
@@ -2523,17 +2536,22 @@ export function setInterfaceLanguage(language, root = document, storage) {
 }
 export function translateUiText(value, language = activeInterfaceLanguage) {
   const original = String(value ?? "");
-  const normalized = original.trim().replace(/\s+/g, " ");
-  let translated = language === "pt-BR"
-    ? ENGLISH_TO_PORTUGUESE[normalized]
-    : ALL_UI_TRANSLATIONS[normalized];
-  const hasTranslation = Boolean(translated);
-  if (!translated) translated = normalized;
+  const normalized = original.trim().replace(/\\s+/g, " ");
+  let translated = normalized;
+  if (language === "pt-BR") {
+    translated = ENGLISH_TO_PORTUGUESE[normalized] ?? normalized;
+  } else if (language === "es-AR") {
+    const english = ALL_UI_TRANSLATIONS[normalized] ?? normalized;
+    translated = globalThis.window?.SouthstarLanguage?.translate?.(english) ?? english;
+  } else {
+    translated = ALL_UI_TRANSLATIONS[normalized] ?? normalized;
+  }
+  const hasTranslation = translated !== normalized;
   const currency = (() => { try { return globalThis.localStorage?.getItem("financial-power.active-profile.v1") ?? "BRL"; } catch { return "BRL"; } })();
-  if (currency === "CAD") translated = translated.replace(/R\$/g, "CA$");
-  const leading = original.match(/^\s*/)?.[0] ?? "";
-  const trailing = original.match(/\s*$/)?.[0] ?? "";
-  return hasTranslation ? leading + translated + trailing : original.replace(/R\$/g, currency === "CAD" ? "CA$" : "R$");
+  if (currency === "CAD") translated = translated.replace(/R\\$/g, "CA$");
+  const leading = original.match(/^\\s*/)?.[0] ?? "";
+  const trailing = original.match(/\\s*$/)?.[0] ?? "";
+  return hasTranslation ? leading + translated + trailing : original.replace(/R\\$/g, currency === "CAD" ? "CA$" : "R$");
 }
 
 function translateElementAttributes(element) {

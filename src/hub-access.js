@@ -85,6 +85,33 @@ async function requestHubDecision(){
  if(data.authorized!==true)throw new Error("The HUB did not grant permission to open MONETA.");
  return data;
 }
+function setConnectionNotice(message,state="offline"){
+ const shell=document.querySelector(".app-shell");
+ let notice=document.querySelector("[data-hub-connection-status]");
+ if(!message){notice?.remove();return;}
+ if(!notice){
+  notice=document.createElement("div");
+  notice.className="hub-connection-notice";
+  notice.dataset.hubConnectionStatus="";
+  notice.setAttribute("role","status");
+  if(shell)shell.prepend(notice);
+  else document.body.prepend(notice);
+ }
+ notice.dataset.state=state;
+ notice.textContent=message;
+}
+async function waitForInitialHubDecision(){
+ let attempt=0;
+ for(;;){
+  try{return await requestHubDecision();}
+  catch{
+   attempt+=1;
+   setConnectionNotice("SOUTHSTAR HUB is temporarily unreachable. MONETA is retrying the connection; your account has not been signed out.");
+   const wait=Math.min(30000,1500*Math.pow(2,Math.min(attempt-1,5)));
+   await new Promise(resolve=>window.setTimeout(resolve,wait));
+  }
+ }
+}
 function denyAndRedirect(decision){
  const loginRequired=decision.reason==="login_required";
  const target=safeHubDestination(decision.redirectUrl,loginRequired?"/account/":"/renewal/");
@@ -125,28 +152,33 @@ function denyIfHubUnavailable(){
 async function requireHubMembership(){
  // Local development and Playwright are deliberately exempt. Public hosting always checks with HUB.
  if(location.hostname==="localhost"||location.hostname==="127.0.0.1")return;
- let decision;
- try{decision=await requestHubDecision();}
- catch{
-  denyIfHubUnavailable();
-  await new Promise(()=>{});
- }
+ const decision=await waitForInitialHubDecision();
  if(decision.authorized!==true){
   denyAndRedirect(decision);
   await new Promise(()=>{});
  }
-
+ setConnectionNotice("");
+ let retryDelay=3000;
  const recheck=async()=>{
   if(checkRunning||accessLocked||document.visibilityState==="hidden")return;
   checkRunning=true;
   try{
    const next=await requestHubDecision();
-   if(next.authorized!==true)denyAndRedirect(next);
-  }catch{denyIfHubUnavailable();}
-  finally{checkRunning=false;}
+   if(next.authorized!==true){denyAndRedirect(next);return;}
+   retryDelay=3000;
+   setConnectionNotice("SOUTHSTAR HUB connection restored.","reconnected");
+   window.setTimeout(()=>setConnectionNotice(""),3500);
+  }catch{
+   setConnectionNotice("Connection to SOUTHSTAR HUB is interrupted. MONETA remains open while the service retries; the session has not been revoked.");
+   if(!accessLocked){
+    const wait=retryDelay;
+    retryDelay=Math.min(60000,retryDelay*2);
+    window.setTimeout(()=>void recheck(),wait);
+   }
+  }finally{checkRunning=false;}
  };
- window.setInterval(recheck,60000);
- window.addEventListener("focus",recheck);
+ window.setInterval(()=>void recheck(),60000);
+ window.addEventListener("focus",()=>void recheck());
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")void recheck();});
 }
 export { requireHubMembership };

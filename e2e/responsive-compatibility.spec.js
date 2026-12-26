@@ -49,14 +49,29 @@ test("browser zoom-equivalent viewport widths remain usable from 80 to 200 perce
   expect(failures, "zoom-equivalent viewport widths caused horizontal overflow").toEqual([]);
 });
 
-test("the saved extra-large setting reaches a 200 percent root text scale", async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem("spantial.readability-size.v1", "xlarge");
-  });
+test("text size can be enlarged to 200 percent and the choice persists", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Your finances,/ })).toBeVisible();
+  await expect(page.locator("#text-size-up")).toBeVisible();
+
+  await page.locator("#text-size-up").click();
+  await page.locator("#text-size-up").click();
+  await expect(page.locator("html")).toHaveAttribute("data-text-size", "xlarge");
+  await expect(page.locator("[data-text-size-label]")).toHaveText("200%");
 
   const rootSize = await page.evaluate(() => Number.parseFloat(getComputedStyle(document.documentElement).fontSize));
   expect(rootSize).toBeGreaterThanOrEqual(30);
+
+  const overflow = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth
+  }));
+  expect(overflow.document).toBeLessThanOrEqual(overflow.viewport + 1);
+  expect(overflow.body).toBeLessThanOrEqual(overflow.viewport + 1);
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-text-size", "xlarge");
+  await expect(page.locator("[data-text-size-label]")).toHaveText("200%");
 });

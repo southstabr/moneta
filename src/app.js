@@ -1648,7 +1648,7 @@ function wireWorkspaceActions(){
 
 function renderEnvironmentSettings(){
  const language=getInterfaceLanguage();
- return '<section class="global-settings environment-settings"><header><p class="eyebrow">LANGUAGE & CURRENCY</p><h2>Your regional preferences</h2><p>Choose the interface language and financial profile independently. Currency profiles remain separate.</p></header><form id="environment-settings-form" class="global-settings-grid"><label>Interface language<select name="language"><option value="en-CA"'+(language==="en-CA"?" selected":"")+'>English (Canada)</option><option value="pt-BR"'+(language==="pt-BR"?" selected":"")+'>Português (Brasil)</option></select></label><label>Financial profile<select name="currency"><option value="BRL"'+(activeCurrency==="BRL"?" selected":"")+'>Brazilian real (BRL)</option><option value="CAD"'+(activeCurrency==="CAD"?" selected":"")+'>Canadian dollar (CAD)</option></select></label><div class="global-settings-actions"><p>Changing the language only changes the interface. Changing currency switches to a separate financial profile. Your records are never converted or merged.</p><button class="primary-button" type="submit">Apply and reload</button></div></form></section>';
+ return '<section class="global-settings environment-settings"><header><p class="eyebrow">LANGUAGE & CURRENCY</p><h2>Your regional preferences</h2><p>Choose the interface language and financial profile independently. Currency profiles remain separate.</p></header><form id="environment-settings-form" class="global-settings-grid"><label>Interface language<select name="language"><option value="en-CA"'+(language==="en-CA"?" selected":"")+'>English (Canada)</option><option value="pt-BR"'+(language==="pt-BR"?" selected":"")+'>Português (Brasil)</option><option value="es-AR"'+(language==="es-AR"?" selected":"")+' >Español (Argentina)</option></select></label><label>Financial profile<select name="currency"><option value="BRL"'+(activeCurrency==="BRL"?" selected":"")+'>Brazilian real (BRL)</option><option value="CAD"'+(activeCurrency==="CAD"?" selected":"")+'>Canadian dollar (CAD)</option></select></label><div class="global-settings-actions"><p>Changing the language only changes the interface. Changing currency switches to a separate financial profile. Your records are never converted or merged.</p><button class="primary-button" type="submit">Apply and reload</button></div></form></section>';
 }
 function renderGlobalSettings(){
  const settings=readFinancialProfile(state);
@@ -1831,15 +1831,15 @@ function render(){
  }
  wireWorkspaceActions();wireViewActions();if(active==="cashflow"|| (isBankingHubModule(active)&&hubTab==="statement"))wireStatementActions();updatePeriodLabel();
 }
-function handleEnvironmentSettingsSubmit(event){
+async function handleEnvironmentSettingsSubmit(event){
  event.preventDefault();
  const values=Object.fromEntries(new FormData(event.currentTarget).entries());
  const nextCurrency=values.currency==="CAD"?"CAD":"BRL";
- const nextLanguage=values.language==="pt-BR"?"pt-BR":"en-CA";
+ const nextLanguage=["pt-BR","es-AR","en-CA"].includes(values.language)?values.language:"en-CA";
  if(nextCurrency===activeCurrency&&nextLanguage===getInterfaceLanguage()){
   notify("Your settings are already up to date.");return;
  }
- setInterfaceLanguage(nextLanguage,document);
+ await setInterfaceLanguage(nextLanguage,document);
  setActiveFinancialCurrency(nextCurrency);
  const loading=document.createElement("div");
  loading.id="profile-switch-loading";

@@ -2,7 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./e2e",
-  testMatch: "bank-shell.spec.js",
+  testMatch: "*.spec.js",
   fullyParallel: true,
   reporter: "list",
   timeout: 30_000,

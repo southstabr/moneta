@@ -10,11 +10,28 @@ test("the workspace reflows without global horizontal overflow across viewport c
   for (const width of widths) {
     await page.setViewportSize({ width, height: Math.max(640, Math.round(width * 0.72)) });
     await page.waitForTimeout(40);
-    const metrics = await page.evaluate(() => ({
-      viewport: document.documentElement.clientWidth,
-      document: document.documentElement.scrollWidth,
-      body: document.body.scrollWidth
-    }));
+    const metrics = await page.evaluate(() => {
+      const viewport = document.documentElement.clientWidth;
+      const offenders = [...document.querySelectorAll("body *")].map((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          tag: element.tagName,
+          id: element.id,
+          className: typeof element.className === "string" ? element.className : "",
+          left: Math.round(rect.left),
+          right: Math.round(rect.right),
+          width: Math.round(rect.width),
+          text: (element.textContent || "").trim().slice(0, 48)
+        };
+      }).filter((element) => element.left < -1 || element.right > viewport + 1)
+        .sort((a, b) => b.right - a.right).slice(0, 8);
+      return {
+        viewport,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth,
+        offenders
+      };
+    });
     if (metrics.document > metrics.viewport + 1 || metrics.body > metrics.viewport + 1) {
       failures.push({ width, ...metrics });
     }
@@ -60,8 +77,13 @@ test("text size can be enlarged to 200 percent and the choice persists", async (
   await expect(page.locator("html")).toHaveAttribute("data-text-size", "xlarge");
   await expect(page.locator("[data-text-size-label]")).toHaveText("200%");
 
-  const rootSize = await page.evaluate(() => Number.parseFloat(getComputedStyle(document.documentElement).fontSize));
-  expect(rootSize).toBeGreaterThanOrEqual(30);
+  const sizing = await page.evaluate(() => ({
+    rootSize: Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
+    textSize: document.documentElement.dataset.textSize,
+    scale: getComputedStyle(document.documentElement).fontSize
+  }));
+  expect(sizing.textSize).toBe("xlarge");
+  expect(sizing.rootSize, JSON.stringify(sizing)).toBeGreaterThanOrEqual(30);
 
   const overflow = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,

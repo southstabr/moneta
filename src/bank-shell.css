@@ -16,11 +16,11 @@
 }
 * { box-sizing: border-box; }
 html, body { min-width: 0; min-height: 100%; margin: 0; }
-html { font-size: calc(100% * var(--spatial-text-scale, 1)); }
-html[data-text-size="normal"] { --spatial-text-scale: 1; }
-html[data-text-size="large"] { --spatial-text-scale: 1.4; }
-html[data-text-size="xlarge"] { --spatial-text-scale: 2; }
-body { font-size: calc(15px * var(--spatial-text-scale, 1)); }
+html { font-size: 100%; }
+html[data-text-size="normal"] { font-size: 100%; }
+html[data-text-size="large"] { font-size: 140%; }
+html[data-text-size="xlarge"] { font-size: 200%; }
+body { font-size: 0.9375rem; }
 body { min-height: 100vh; background: var(--paper); color: var(--ink); }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }

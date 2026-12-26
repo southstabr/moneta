@@ -12,3 +12,7 @@
 @import url("./styles/95-banking-premium.css?v=moneta-premium-bank-20261226-r16");
 @import url("./styles/96-banking-dashboards.css?v=moneta-dashboard-rebuild-20261226-r18");
 @import url("./styles/97-banking-hubs.css?v=moneta-banking-hubs-20261226-r18");
+
+.hub-connection-notice{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.12);background:#111518;color:#d8e0e2;font:500 11px/1.5 Manrope,system-ui,sans-serif}
+.hub-connection-notice::before{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#d1aa72;content:""}
+.hub-connection-notice[data-state="reconnected"]::before{background:#8db8a4}

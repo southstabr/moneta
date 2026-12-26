@@ -776,3 +776,21 @@ a { color: inherit; text-decoration: none; }
   .header-actions { width: 100%; margin-left: 0; }
   .header-actions button { flex: 1; }
 }
+
+/* Small-screen profile/status labels must wrap rather than widen the page. */
+@media (max-width: 600px) {
+  .home-intro {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .local-status {
+    display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+    border-radius: 12px;
+  }
+}

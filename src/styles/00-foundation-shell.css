@@ -40,8 +40,8 @@
   font-family:"Manrope","Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box}
-html{min-width:320px;min-height:100%;background:var(--bg);text-size-adjust:100%;-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
-body{min-width:320px;min-height:100vh;margin:0;background:var(--bg);color:var(--text);font-family:"Manrope","Helvetica Neue",Arial,sans-serif;font-size:calc(15px * var(--spatial-text-scale));line-height:1.6;letter-spacing:-.014em}
+html{min-width:0;min-height:100%;background:var(--bg);text-size-adjust:100%;-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{min-width:0;min-height:100vh;margin:0;background:var(--bg);color:var(--text);font-family:"Manrope","Helvetica Neue",Arial,sans-serif;font-size:calc(15px * var(--spatial-text-scale));line-height:1.6;letter-spacing:-.014em}
 button,input,select,textarea{font:inherit}
 button{color:inherit}
 a{color:inherit}
